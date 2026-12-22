@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Balanced" />
+  <title>Balanced</title>
+
+  <!-- Non-blocking geometric sans-serif typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface-subtle: #FAFBFB;
+      --surface-elevated: #FFFFFF;
+      --backdrop: #F2F4F6;
+      --text-primary: #2C3034;
+      --text-dark: #14171A;
+      --text-secondary: #586068;
+      --text-muted: #767E87;
+      --divider: #D2D7DC;
+      --hairline: #ECEFF2;
+      --teal: #009EB0;
+      --teal-tint: #E5F5F7;
+      --green: #67BC45;
+      --green-tint: #EAF6E5;
+      --red: #E54B5D;
+      --yellow: #F4C430;
+      --slate: #4D5C68;
+      --orange: #F28522;
+      --chip-bg: #E7EAEE;
+      --chip-hover: #F3F5F7;
+      --slot-empty: #E4E7EA;
+      --overlay: rgba(0, 0, 0, 0.44);
+      --shell-border: #DFE4E9;
+      --shell-shadow: 0 22px 54px rgba(0, 0, 0, 0.07);
+      --switch-track: #D6DCE2;
+      --toast-bg: rgba(20, 23, 26, 0.90);
+      --toast-fg: #FFFFFF;
+      --yinyang-hole: #FFFFFF;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111417;
+      --surface-subtle: #161A1E;
+      --surface-elevated: #1A1F24;
+      --backdrop: #0B0D0F;
+      --text-primary: #E4E8EC;
+      --text-dark: #F7F9FB;
+      --text-secondary: #AAB3BC;
+      --text-muted: #86909A;
+      --divider: #2E363E;
+      --hairline: #21272D;
+      --teal: #14B4C7;
+      --teal-tint: rgba(20, 180, 199, 0.16);
+      --green: #6CC44A;
+      --green-tint: rgba(108, 196, 74, 0.16);
+      --red: #EF5A6B;
+      --yellow: #F6CA3E;
+      --slate: #8FA1B0;
+      --orange: #F79438;
+      --chip-bg: #2A3138;
+      --chip-hover: #20262C;
+      --slot-empty: #2A3037;
+      --overlay: rgba(0, 0, 0, 0.68);
+      --shell-border: #252B31;
+      --shell-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --switch-track: #343C45;
+      --toast-bg: rgba(240, 244, 248, 0.94);
+      --toast-fg: #111417;
+      --yinyang-hole: #111417;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Quicksand', 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--backdrop);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Centered mobile app shell */
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    @media (min-width: 460px) {
+      body {
+        padding: 24px 0;
+        align-items: center;
+      }
+      .app-shell {
+        min-height: 750px;
+        max-height: 92vh;
+        border: 1px solid var(--shell-border);
+        box-shadow: var(--shell-shadow);
+        border-radius: 3px;
+        overflow-y: auto;
+      }
+    }
+
+    /* Shared header: slightly firmer weight & crisp border */
+    .app-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: max(26px, env(safe-area-inset-top)) 24px 15px;
+      border-bottom: 2px solid var(--divider);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .app-title {
+      font-family: 'Raleway', 'Quicksand', sans-serif;
+      font-weight: 400;
+      font-size: 36px;
+      letter-spacing: -0.45px;
+      color: var(--text-dark);
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+
+    .app-title.celebrating {
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Signature teal underlined link with restrained weight */
+    .teal-link {
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 16.5px;
+      letter-spacing: 0.01em;
+      color: var(--text-dark);
+      cursor: pointer;
+      padding: 4px 2px 2px;
+      border-bottom: 2.5px solid var(--teal);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .teal-link:hover { opacity: 0.72; }
+    .teal-link:active { transform: scale(0.96); }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Pull down to add drawer */
+    .pull-indicator {
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--teal);
+      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    .pull-indicator.dragging {
+      transition: none;
+    }
+
+    .pull-indicator svg {
+      width: 18px;
+      height: 18px;
+      color: #FFFFFF;
+      transition: transform 0.18s ease;
+    }
+
+    .pull-indicator.ready {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .pull-indicator.ready svg {
+      transform: rotate(180deg);
+    }
+
+    /* Activity List */
+    .activity-list-scroll {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0 max(28px, env(safe-area-inset-bottom));
+    }
+
+    .activity-wrapper {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    /* Swipe reveal panels */
+    .swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      pointer-events: none;
+    }
+
+    .swipe-left-panel {
+      width: 104px;
+      background: var(--green);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      opacity: 0;
+    }
+
+    .swipe-right-panel {
+      width: 104px;
+      background: var(--teal);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      opacity: 0;
+    }
+
+    /* Habit row (zero visible buttons) */
+    .activity-row {
+      position: relative;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      padding: 19px 24px;
+      gap: 18px;
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    }
+
+    .activity-row.dragging {
+      transition: none;
+    }
+
+    .activity-row.tint-done { background: var(--green-tint); }
+    .activity-row.tint-skip { background: var(--teal-tint); }
+
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .activity-icon svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .yinyang-hole {
+      fill: var(--yinyang-hole);
+    }
+
+    .activity-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-title {
+      font-family: 'Raleway', 'Quicksand', sans-serif;
+      font-weight: 400;
+      font-size: 21px;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 4px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 99px;
+      position: relative;
+    }
+
+    .progress-fill.has-arrow::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-top: 3px solid currentColor;
+      border-right: 3px solid currentColor;
+      transform: translateY(-50%) rotate(45deg);
+      border-radius: 1px;
+    }
+
+    .time-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Empty state ("To get started / Pull down to add") */
+    .empty-state {
+      text-align: center;
+      padding: 88px 28px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .empty-title {
+      font-family: 'Raleway', 'Quicksand', sans-serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-dark);
+    }
+
+    .empty-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Activities Library View */
+    .library-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: max(32px, env(safe-area-inset-bottom));
+    }
+
+    .write-own-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 20px 24px;
+      background: var(--surface-subtle);
+      border: none;
+      border-bottom: 1.5px solid var(--hairline);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .write-own-btn:active { background: var(--teal-tint); }
+
+    .topic-group {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 19px 24px;
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .topic-header:active { background: var(--surface-subtle); }
+
+    .topic-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topic-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .topic-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .topic-group.open .topic-chevron {
+      transform: rotate(90deg);
+      color: var(--teal);
+    }
+
+    .topic-items {
+      display: none;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .topic-group.open .topic-items {
+      display: block;
+    }
+
+    .topic-item-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 24px 14px 48px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 17px;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .topic-item-btn:last-child { border-bottom: none; }
+    .topic-item-btn:active { background: var(--teal-tint); }
+
+    .topic-item-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topic-item-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* More Things Screen */
+    .more-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0 max(32px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .more-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 19px 24px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background 0.15s ease;
+    }
+
+    .more-item:hover, .more-item:active { background: var(--surface-subtle); }
+
+    .more-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .more-item-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+    }
+
+    /* Segmented Dark Mode control inside More things */
+    .more-section-block {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .more-section-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 18.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--chip-bg);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-dark);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    /* iOS-style toggle switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--switch-track);
+      border-radius: 30px;
+      transition: background-color 0.22s ease;
+    }
+
+    .ios-slider::before {
+      content: '';
+      position: absolute;
+      height: 26px;
+      width: 26px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background-color: var(--green);
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Add Activity Form */
+    .form-body {
+      padding: 26px 24px max(36px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1.5px solid var(--divider);
+      padding-bottom: 8px;
+    }
+
+    .name-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--text-dark);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .name-input::placeholder { color: var(--text-muted); }
+
+    .pencil-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .form-section {
+      text-align: center;
+    }
+
+    .form-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .freq-numbers {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .freq-periods {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text-primary);
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .chip-btn:hover { background: var(--chip-hover); }
+    .chip-btn.selected { background: var(--chip-bg); color: var(--text-dark); font-weight: 600; }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .icon-option {
+      aspect-ratio: 1 / 1;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-option:hover { background: var(--chip-hover); }
+    .icon-option.selected { background: var(--chip-bg); }
+    .icon-option:active { transform: scale(0.93); }
+
+    .icon-option svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .form-error {
+      color: var(--red);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 16px;
+      margin-top: -14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 344px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 3px;
+      padding: 32px 26px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      text-align: center;
+      animation: cardIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Onboarding 4-card flow */
+    .onboarding-step {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    .onboarding-body {
+      font-size: 16.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+    }
+
+    .onboarding-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .onboarding-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--slot-empty);
+    }
+
+    .onboarding-dot.active {
+      background: var(--teal);
+      width: 18px;
+      border-radius: 99px;
+    }
+
+    /* Instructions modal */
+    .instr-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    .instr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      text-align: left;
+      margin: 0 auto 28px;
+      max-width: 268px;
+    }
+
+    .instr-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 16.5px;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .instr-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .instr-badge svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Unified Detail Modal (Statistics / Edit swipeable tabs) */
+    .detail-card {
+      padding: 26px 0 22px;
+      max-width: 352px;
+      overflow: hidden;
+    }
+
+    .detail-header {
+      padding: 0 24px;
+    }
+
+    .stats-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 25px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      border-bottom: 1.5px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+
+    .detail-tab {
+      background: none;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 4px 10px;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .detail-tab.active {
+      color: var(--text-dark);
+      border-bottom-color: var(--teal);
+    }
+
+    .detail-panels {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+    }
+
+    .detail-panels::-webkit-scrollbar {
+      display: none;
+    }
+
+    .detail-panel {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      padding: 0 24px 6px;
+      max-height: 62vh;
+      overflow-y: auto;
+    }
+
+    .stats-subtitle {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .score-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding: 0 2px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-dark);
+    }
+
+    .score-val {
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .timeline-strip {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 14px;
+      flex-wrap: nowrap;
+    }
+
+    .timeline-sq {
+      width: 16px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--slot-empty);
+      flex-shrink: 1;
+    }
+
+    .timeline-sq.done { background: var(--green); }
+    .timeline-sq.skip { background: var(--teal); }
+    .timeline-sq.late { background: var(--red); }
+
+    .timeline-legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 28px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+    }
+
+    .modal-primary-btn {
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      padding: 2px 6px 3px;
+      border-bottom: 2.5px solid var(--teal);
+      transition: opacity 0.15s ease;
+    }
+
+    .modal-primary-btn:hover { opacity: 0.72; }
+
+    /* Edit panel compact spacing */
+    .edit-panel-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .edit-panel-body .name-input { font-size: 19px; }
+    .edit-panel-body .form-label { font-size: 14px; margin-bottom: 8px; }
+    .edit-panel-body .chip-btn { font-size: 16px; min-width: 32px; height: 32px; padding: 0 8px; }
+    .edit-panel-body .icon-grid { gap: 6px; margin-top: 6px; }
+    .edit-panel-body .icon-option svg { width: 26px; height: 26px; }
+
+    .edit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 6px;
+      padding-bottom: 4px;
+    }
+
+    .edit-delete-btn {
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--red);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-bottom: 1.5px solid rgba(229, 75, 93, 0.45);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--toast-bg);
+      color: var(--toast-fg);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Account & Cloud Sync UI */
+    .sync-sublabel {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .sync-sublabel.active {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .auth-input {
+      width: 100%;
+      border: 1.5px solid var(--divider);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      color: var(--text-dark);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .auth-input:focus {
+      border-color: var(--teal);
+    }
+
+    .auth-error {
+      color: var(--red);
+      font-size: 13px;
+      min-height: 16px;
+      text-align: center;
+      margin: -4px 0 6px;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin: 14px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: 1.5px solid var(--divider);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .google-btn:hover { background: var(--surface-subtle); }
+    .google-btn:active { transform: scale(0.98); }
+
+    .auth-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 8px;
+    }
+
+    .auth-secondary-btn {
+      background: none;
+      border: none;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .auth-secondary-btn:hover { color: var(--text-primary); }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <!-- ==================== 1. MAIN VIEW: BALANCED ==================== -->
+    <section id="view-main" class="view active">
+      <header class="app-header">
+        <h1 id="main-title" class="app-title">Balanced</h1>
+        <div class="header-actions">
+          <button id="btn-menu" class="teal-link" type="button">Menu</button>
+        </div>
+      </header>
+
+      <div id="pull-indicator" class="pull-indicator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+        <span id="pull-text">Pull down to add</span>
+      </div>
+
+      <div id="list-scroll" class="activity-list-scroll">
+        <div id="activity-list" class="activity-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ACTIVITIES LIBRARY VIEW ==================== -->
+    <section id="view-library" class="view">
+      <header class="app-header">
+        <h1 class="app-title">Activities</h1>
+        <div class="header-actions">
+          <button id="btn-library-back" class="teal-link" type="button">Back</button>
+        </div>
+      </header>
+
+      <div class="library-list">
+        <button id="btn-write-own" class="write-own-btn" type="button">
+          <span>Write my own</span>
+          <svg class="pencil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+
+        <div id="topics-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ADD ACTIVITY VIEW ==================== -->
+    <section id="view-form" class="view">
+      <header class="app-header">
+        <h1 class="app-title">Add activity</h1>
+        <div class="header-actions">
+          <button id="btn-form-back" class="teal-link" type="button">Back</button>
+          <button id="btn-form-done" class="teal-link" type="button">Done</button>
+        </div>
+      </header>
+
+      <form id="activity-form" class="form-body" onsubmit="return false;">
+        <div class="name-row">
+          <input
+            id="input-name"
+            class="name-input"
+            type="text"
+            placeholder="Be thankful"
+            maxlength="40"
+            autocomplete="off"
+          />
+          <svg class="pencil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </div>
+
+        <div id="form-error" class="form-error"></div>
+
+        <div class="form-section">
+          <div class="form-label">I should try to do this</div>
+          <div id="freq-numbers" class="freq-numbers"></div>
+          <div class="form-label" style="margin-bottom: 10px;">times a</div>
+          <div id="freq-periods" class="freq-periods"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">The icon I would like is</div>
+          <div id="icon-grid" class="icon-grid"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== 4. MORE THINGS VIEW ==================== -->
+    <section id="view-more" class="view">
+      <header class="app-header">
+        <h1 class="app-title">More things</h1>
+        <div class="header-actions">
+          <button id="btn-more-back" class="teal-link" type="button">Back</button>
+        </div>
+      </header>
+
+      <div class="more-list">
+        <button id="more-add" class="more-item" type="button">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add activity</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <div class="more-section-block">
+          <div class="more-section-label">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>Dark mode</span>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Dark mode">
+            <button type="button" class="segment-btn" data-theme-mode="off">Off</button>
+            <button type="button" class="segment-btn" data-theme-mode="on">On</button>
+            <button type="button" class="segment-btn" data-theme-mode="device">Device sync</button>
+          </div>
+        </div>
+
+        <div class="more-item" style="cursor: default;">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Reminders</span>
+          </span>
+          <label class="ios-switch" aria-label="Toggle reminders">
+            <input id="toggle-reminders" type="checkbox" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <div class="more-item" style="cursor: default;">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Sounds</span>
+          </span>
+          <label class="ios-switch" aria-label="Toggle sounds">
+            <input id="toggle-sounds" type="checkbox" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <button id="more-instructions" class="more-item" type="button">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Instructions</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button id="more-reset" class="more-item" type="button">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Reset demo data</span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button id="more-account" class="more-item" type="button">
+          <span class="more-item-left">
+            <svg class="more-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <span>
+              <span id="account-title">Cloud sync</span>
+              <span id="account-sublabel" class="sync-sublabel">Local storage active</span>
+            </span>
+          </span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 5. ONBOARDING MODAL (FIRST RUN) ==================== -->
+  <div id="onboarding-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Welcome to Balanced">
+    <div class="modal-card">
+      <div id="onboarding-step" class="onboarding-step">Welcome</div>
+      <div id="onboarding-title" class="instr-title" style="margin-bottom: 12px;">Stay Balanced</div>
+      <p id="onboarding-body" class="onboarding-body">
+        A calm, minimalist list for body and mind. The habits that need you most rise to the top.
+      </p>
+      <div id="onboarding-dots" class="onboarding-dots"></div>
+      <div class="auth-actions" style="gap: 24px;">
+        <button id="btn-onboarding-skip" class="auth-secondary-btn" type="button">Skip</button>
+        <button id="btn-onboarding-next" class="modal-primary-btn" style="font-size: 21px;" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. INSTRUCTIONS MODAL ==================== -->
+  <div id="instructions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Instructions">
+    <div class="modal-card">
+      <div class="instr-title">Instructions</div>
+      <div class="instr-list">
+        <div class="instr-row">
+          <span class="instr-badge" style="background: var(--orange);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          </span>
+          <span>Pull down to add</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-badge" style="background: var(--green);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+          <span>Swipe right for done</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-badge" style="background: var(--teal);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </span>
+          <span>Swipe left to skip</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-badge" style="background: var(--yellow);"></span>
+          <span>Tap for statistics &amp; edit</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-badge" style="background: var(--red);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/></svg>
+          </span>
+          <span>Swipe modal tabs to switch</span>
+        </div>
+      </div>
+      <button id="btn-instr-done" class="modal-primary-btn" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- ==================== 7. UNIFIED DETAIL MODAL (STATISTICS / EDIT) ==================== -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Activity details">
+    <div class="modal-card detail-card">
+      <div class="detail-header">
+        <div id="stats-title" class="stats-title">Take a great photo</div>
+        <div class="detail-tabs" role="tablist">
+          <button id="tab-stats" class="detail-tab active" type="button" role="tab" aria-selected="true">Statistics</button>
+          <button id="tab-edit" class="detail-tab" type="button" role="tab" aria-selected="false">Edit</button>
+        </div>
+      </div>
+
+      <div id="detail-panels" class="detail-panels">
+        <!-- Panel 1: Statistics -->
+        <div id="panel-stats" class="detail-panel" role="tabpanel">
+          <div class="stats-subtitle">Done on time rate</div>
+
+          <div class="score-rows">
+            <div class="score-row">
+              <span>For this activity</span>
+              <span id="stats-this" class="score-val">92%</span>
+            </div>
+            <div class="score-row">
+              <span>Everything else</span>
+              <span id="stats-other" class="score-val">83%</span>
+            </div>
+          </div>
+
+          <div class="timeline-label">Time line for this activity</div>
+          <div id="stats-timeline" class="timeline-strip"></div>
+
+          <div class="timeline-legend">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span><span id="leg-done">Done 0</span></span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--teal);"></span><span id="leg-skip">Skip 0</span></span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--red);"></span><span id="leg-late">Late 0</span></span>
+          </div>
+
+          <button id="btn-stats-okay" class="modal-primary-btn" type="button">Okay</button>
+        </div>
+
+        <!-- Panel 2: Edit -->
+        <div id="panel-edit" class="detail-panel" role="tabpanel">
+          <div class="edit-panel-body">
+            <div class="name-row">
+              <input
+                id="edit-name"
+                class="name-input"
+                type="text"
+                placeholder="Activity name"
+                maxlength="40"
+                autocomplete="off"
+              />
+              <svg class="pencil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </div>
+
+            <div>
+              <div class="form-label">I should try to do this</div>
+              <div id="edit-freq-numbers" class="freq-numbers" style="margin-bottom:8px;"></div>
+              <div class="form-label">times a</div>
+              <div id="edit-freq-periods" class="freq-periods"></div>
+            </div>
+
+            <div>
+              <div class="form-label">The icon I would like is</div>
+              <div id="edit-icon-grid" class="icon-grid"></div>
+            </div>
+
+            <div class="edit-actions">
+              <button id="btn-edit-delete" class="edit-delete-btn" type="button">Delete activity</button>
+              <button id="btn-edit-save" class="modal-primary-btn" style="font-size:21px;" type="button">Save changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. ACCOUNT / SYNC MODAL ==================== -->
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Account and Sync">
+    <div class="modal-card">
+      <div class="instr-title" style="margin-bottom: 10px;">Cloud sync</div>
+      <div id="auth-desc" class="stats-subtitle" style="margin-bottom: 20px;">
+        Your data is saved locally. Configure Firebase to sync across devices.
+      </div>
+
+      <div id="auth-signed-out">
+        <div class="auth-form">
+          <input id="auth-email" class="auth-input" type="email" placeholder="Email address" autocomplete="email" />
+          <input id="auth-password" class="auth-input" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <div id="auth-error" class="auth-error"></div>
+
+        <div class="auth-actions" style="margin-bottom: 4px;">
+          <button id="btn-auth-signin" class="modal-primary-btn" style="font-size: 20px;" type="button">Sign in</button>
+          <button id="btn-auth-signup" class="auth-secondary-btn" type="button">Create account</button>
+        </div>
+
+        <div class="auth-divider">or</div>
+
+        <button id="btn-auth-google" class="google-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="auth-actions" style="margin-top: 16px;">
+          <button id="btn-auth-close" class="auth-secondary-btn" type="button">Close</button>
+        </div>
+      </div>
+
+      <div id="auth-signed-in" style="display: none;">
+        <div id="signed-in-email" style="font-size: 17px; font-weight: 500; color: var(--text-dark); margin-bottom: 6px; word-break: break-all;"></div>
+        <div style="font-size: 14px; color: var(--green); font-weight: 600; margin-bottom: 24px;">Sync active</div>
+        <div class="auth-actions">
+          <button id="btn-auth-signout" class="edit-delete-btn" type="button">Sign out</button>
+          <button id="btn-auth-done" class="modal-primary-btn" style="font-size: 20px;" type="button">Okay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Core synchronous app (never blocked by external module imports) -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'balanced_ios_clone_v5';
+      const SETTINGS_KEY = 'balanced_ios_settings_v5';
+      const ONBOARDING_KEY = 'balanced_ios_onboarded_v5';
+      const HOUR = 3600 * 1000;
+      const DAY = 24 * HOUR;
+      const PERIOD_MS = { day: DAY, week: 7 * DAY, month: 30 * DAY, year: 365 * DAY };
+      const PRAISE_PHRASES = ['Nice one!', 'Go you!', 'Well done!', 'Awesome!'];
+
+      const ONBOARDING_CARDS = [
+        { step: '1 of 4 · Welcome', title: 'Stay Balanced', body: 'A calm, minimalist list for body and mind. Your preloaded habits are ready below.' },
+        { step: '2 of 4 · Celebrate Done', title: 'Swipe to Track', body: 'Swipe right on any activity for Done!, or swipe left to Skip without losing balance.' },
+        { step: '3 of 4 · Be Informed', title: 'Urgency First', body: 'Activities you have not done in a while rise to the top with a Do now arrow.' },
+        { step: '4 of 4 · Add & Inspect', title: 'Pull & Tap', body: 'Pull down to add new habits, or tap any row to switch between Statistics and Edit.' }
+      ];
+
+      /* 24 minimalist vector icons */
+      const ICONS = [
+        { id: 'heart', color: '#E54B5D', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>` },
+        { id: 'yinyang', color: '#67BC45', svg: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 2.5a4.75 4.75 0 0 0 0 9.5 4.75 4.75 0 0 1 0 9.5 9.5 9.5 0 0 1 0-19z" class="yinyang-hole"/><circle cx="12" cy="7.25" r="1.5" fill="currentColor"/><circle cx="12" cy="16.75" r="1.5" class="yinyang-hole"/></svg>` },
+        { id: 'drop', color: '#009EB0', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>` },
+        { id: 'star', color: '#F4C430', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` },
+        { id: 'wind', color: '#4D5C68', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>` },
+        { id: 'sun', color: '#F4C430', svg: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>` },
+        { id: 'storm', color: '#4D5C68', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h4l-1.5 4 5-5h-3l1.5-3h7c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" transform="scale(0.92) translate(1, 0)"/></svg>` },
+        { id: 'snowflake', color: '#009EB0', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07M12 5l2-2m-2 2l-2-2m2 16l2 2m-2-2l-2 2M5 12l-2-2m2 2l-2 2m16-2l2-2m-2 2l2 2"/></svg>` },
+        { id: 'globe', color: '#009EB0', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19M4.5 7.5h15M4.5 16.5h15"/></svg>` },
+        { id: 'flower', color: '#F28522', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.5" r="3"/><circle cx="17.2" cy="10.3" r="3"/><circle cx="15.2" cy="16.5" r="3"/><circle cx="8.8" cy="16.5" r="3"/><circle cx="6.8" cy="10.3" r="3"/><circle cx="12" cy="12" r="2.6" class="yinyang-hole"/></svg>` },
+        { id: 'tree', color: '#67BC45', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L6 10h3l-4 7h6v5h2v-5h6l-4-7h3L12 2z"/></svg>` },
+        { id: 'moon', color: '#F4C430', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>` },
+        { id: 'camera', color: '#009EB0', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3L7.17 5H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2h-3.17L15 3H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/><circle cx="12" cy="13" r="3"/></svg>` },
+        { id: 'dumbbell', color: '#4D5C68', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="8" width="2.8" height="8" rx="1"/><rect x="5.5" y="6" width="2.8" height="12" rx="1"/><rect x="8.3" y="10.8" width="7.4" height="2.4"/><rect x="15.7" y="6" width="2.8" height="12" rx="1"/><rect x="19.2" y="8" width="2.8" height="8" rx="1"/></svg>` },
+        { id: 'smile', color: '#F4C430', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><path d="M8 14.5c1.2 2 6.8 2 8 0" stroke-linecap="round"/></svg>` },
+        { id: 'monitor', color: '#F28522', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4" stroke-linecap="round"/></svg>` },
+        { id: 'book', color: '#4D5C68', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>` },
+        { id: 'music', color: '#E54B5D', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` },
+        { id: 'cup', color: '#F28522', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>` },
+        { id: 'leaf', color: '#67BC45', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>` },
+        { id: 'flame', color: '#E54B5D', svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5.5 4.8 5.5 10a5.5 5.5 0 0 1-11 0c0-1.9.9-3.9 2.2-5.4.3 1.8 1.5 2.9 1.5 2.9S12 7.5 12 2z"/></svg>` },
+        { id: 'eye', color: '#009EB0', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>` },
+        { id: 'bike', color: '#67BC45', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>` },
+        { id: 'pencil', color: '#4D5C68', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>` }
+      ];
+
+      const ICON_MAP = Object.fromEntries(ICONS.map(i => [i.id, i]));
+
+      const LIBRARY_TOPICS = [
+        {
+          name: 'Myself',
+          color: '#67BC45',
+          items: [
+            { name: 'Meditate', icon: 'yinyang', freqCount: 3, freqPeriod: 'week' },
+            { name: 'Drink more water', icon: 'drop', freqCount: 1, freqPeriod: 'day' },
+            { name: 'Go to bed early', icon: 'moon', freqCount: 4, freqPeriod: 'week' },
+            { name: 'Take a break', icon: 'cup', freqCount: 1, freqPeriod: 'day' }
+          ]
+        },
+        {
+          name: 'Fitness',
+          color: '#4D5C68',
+          items: [
+            { name: 'Hit the gym', icon: 'dumbbell', freqCount: 3, freqPeriod: 'week' },
+            { name: 'Go for a bike ride', icon: 'bike', freqCount: 2, freqPeriod: 'week' },
+            { name: 'Take a walk outside', icon: 'leaf', freqCount: 4, freqPeriod: 'week' },
+            { name: 'Stretch in the morning', icon: 'sun', freqCount: 1, freqPeriod: 'day' }
+          ]
+        },
+        {
+          name: 'Appreciation',
+          color: '#E54B5D',
+          items: [
+            { name: 'Be thankful', icon: 'heart', freqCount: 2, freqPeriod: 'week' },
+            { name: 'Call my family', icon: 'smile', freqCount: 1, freqPeriod: 'week' },
+            { name: 'Compliment someone', icon: 'star', freqCount: 3, freqPeriod: 'week' },
+            { name: 'Enjoy the sunshine', icon: 'sun', freqCount: 2, freqPeriod: 'week' }
+          ]
+        },
+        {
+          name: 'Creativity',
+          color: '#F28522',
+          items: [
+            { name: 'Take a great photo', icon: 'camera', freqCount: 1, freqPeriod: 'week' },
+            { name: 'Write a blog entry', icon: 'monitor', freqCount: 1, freqPeriod: 'week' },
+            { name: 'Listen to new music', icon: 'music', freqCount: 2, freqPeriod: 'week' },
+            { name: 'Sketch or doodle', icon: 'pencil', freqCount: 2, freqPeriod: 'week' }
+          ]
+        },
+        {
+          name: 'Confidence',
+          color: '#F4C430',
+          items: [
+            { name: 'Try something bold', icon: 'flame', freqCount: 1, freqPeriod: 'week' },
+            { name: 'Dress sharp', icon: 'star', freqCount: 2, freqPeriod: 'week' },
+            { name: 'Celebrate a small win', icon: 'flower', freqCount: 3, freqPeriod: 'week' }
+          ]
+        },
+        {
+          name: 'Discovery',
+          color: '#009EB0',
+          items: [
+            { name: 'Read a book', icon: 'book', freqCount: 3, freqPeriod: 'week' },
+            { name: 'Visit a new place', icon: 'globe', freqCount: 1, freqPeriod: 'month' },
+            { name: 'People watch', icon: 'eye', freqCount: 1, freqPeriod: 'week' },
+            { name: 'Walk in nature', icon: 'tree', freqCount: 1, freqPeriod: 'week' }
+          ]
+        }
+      ];
+
+      function buildDemoData() {
+        const now = Date.now();
+        return [
+          {
+            id: 'photo',
+            name: 'Take a great photo',
+            icon: 'camera',
+            color: '#009EB0',
+            freqCount: 1,
+            freqPeriod: 'week',
+            lastDoneAt: now - 9 * DAY,
+            history: ['done', 'done', 'done', 'done', 'late', 'done', 'done', 'done', 'done', 'done', 'done', 'skip', 'skip', 'done']
+          },
+          {
+            id: 'meditate',
+            name: 'Meditate',
+            icon: 'yinyang',
+            color: '#67BC45',
+            freqCount: 2,
+            freqPeriod: 'week',
+            lastDoneAt: now - 7 * DAY,
+            history: ['done', 'done', 'done', 'late', 'done', 'done']
+          },
+          {
+            id: 'thankful',
+            name: 'Be thankful',
+            icon: 'heart',
+            color: '#E54B5D',
+            freqCount: 2,
+            freqPeriod: 'week',
+            lastDoneAt: now - 7 * DAY,
+            history: ['done', 'done', 'skip', 'done', 'late', 'done']
+          },
+          {
+            id: 'gym',
+            name: 'Hit the gym',
+            icon: 'dumbbell',
+            color: '#4D5C68',
+            freqCount: 3,
+            freqPeriod: 'week',
+            lastDoneAt: now - 5 * DAY,
+            history: ['done', 'late', 'done', 'done', 'late', 'done']
+          },
+          {
+            id: 'friend',
+            name: 'See a friend',
+            icon: 'smile',
+            color: '#F4C430',
+            freqCount: 1,
+            freqPeriod: 'week',
+            lastDoneAt: now - 2 * DAY,
+            history: ['done', 'done', 'done', 'skip', 'done']
+          },
+          {
+            id: 'blog',
+            name: 'Write a blog entry',
+            icon: 'monitor',
+            color: '#F28522',
+            freqCount: 1,
+            freqPeriod: 'week',
+            lastDoneAt: now - 2 * 60 * 1000,
+            history: ['done', 'done', 'done']
+          }
+        ];
+      }
+
+      /* Safe storage helpers */
+      function loadSettings() {
+        const defaults = { reminders: false, sounds: true, themeMode: 'device' };
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          const mode = ['off', 'on', 'device'].includes(parsed.themeMode) ? parsed.themeMode : 'device';
+          return {
+            reminders: Boolean(parsed.reminders),
+            sounds: parsed.sounds !== false,
+            themeMode: mode
+          };
+        } catch (err) {
+          return defaults;
+        }
+      }
+
+      function loadActivities() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.warn('localStorage load failed:', err);
+        }
+        const demo = buildDemoData();
+        saveActivities(demo);
+        return demo;
+      }
+
+      let settings = loadSettings();
+      let activities = loadActivities();
+      let detailId = null;
+      let onboardingIndex = 0;
+      let formFreqCount = 2;
+      let formFreqPeriod = 'week';
+      let formIconId = 'heart';
+      let editFreqCount = 2;
+      let editFreqPeriod = 'week';
+      let editIconId = 'heart';
+      let toastTimer = null;
+      let praiseTimer = null;
+      let audioCtx = null;
+
+      /* DOM refs */
+      const mainTitle = document.getElementById('main-title');
+      const viewMain = document.getElementById('view-main');
+      const viewLibrary = document.getElementById('view-library');
+      const viewForm = document.getElementById('view-form');
+      const viewMore = document.getElementById('view-more');
+      const listScroll = document.getElementById('list-scroll');
+      const activityListEl = document.getElementById('activity-list');
+      const pullIndicator = document.getElementById('pull-indicator');
+      const pullText = document.getElementById('pull-text');
+      const topicsContainer = document.getElementById('topics-container');
+
+      const inputName = document.getElementById('input-name');
+      const formError = document.getElementById('form-error');
+      const freqNumbers = document.getElementById('freq-numbers');
+      const freqPeriods = document.getElementById('freq-periods');
+      const iconGrid = document.getElementById('icon-grid');
+
+      const toggleReminders = document.getElementById('toggle-reminders');
+      const toggleSounds = document.getElementById('toggle-sounds');
+      const segmentBtns = Array.from(document.querySelectorAll('.segment-btn'));
+
+      const onboardingModal = document.getElementById('onboarding-modal');
+      const instructionsModal = document.getElementById('instructions-modal');
+      const detailModal = document.getElementById('detail-modal');
+      const detailPanels = document.getElementById('detail-panels');
+      const tabStats = document.getElementById('tab-stats');
+      const tabEdit = document.getElementById('tab-edit');
+      const editNameInput = document.getElementById('edit-name');
+      const editFreqNumbers = document.getElementById('edit-freq-numbers');
+      const editFreqPeriods = document.getElementById('edit-freq-periods');
+      const editIconGrid = document.getElementById('edit-icon-grid');
+
+      /* Theme handling (Off / On / Device sync) */
+      const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function applyTheme() {
+        const isDark = settings.themeMode === 'on' || (settings.themeMode === 'device' && mediaQuery && mediaQuery.matches);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        segmentBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeMode === settings.themeMode);
+        });
+      }
+
+      if (mediaQuery && mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', () => {
+          if (settings.themeMode === 'device') applyTheme();
+        });
+      }
+
+      function saveActivities(data = activities) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          console.warn('localStorage save failed:', err);
+        }
+        if (window.__balancedCloud) {
+          window.__balancedCloud.push(data, settings);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (err) {
+          console.warn('settings save failed:', err);
+        }
+        if (window.__balancedCloud) {
+          window.__balancedCloud.push(activities, settings);
+        }
+      }
+
+      /* Bridge for optional cloud sync */
+      window.__balancedApp = {
+        getActivities: () => activities,
+        getSettings: () => settings,
+        applyCloudState(remoteActivities, remoteSettings) {
+          if (Array.isArray(remoteActivities)) {
+            activities = remoteActivities;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(activities)); } catch (err) {}
+            renderList();
+          }
+          if (remoteSettings && typeof remoteSettings === 'object') {
+            settings = {
+              reminders: Boolean(remoteSettings.reminders),
+              sounds: remoteSettings.sounds !== false,
+              themeMode: ['off', 'on', 'device'].includes(remoteSettings.themeMode) ? remoteSettings.themeMode : settings.themeMode
+            };
+            toggleReminders.checked = settings.reminders;
+            toggleSounds.checked = settings.sounds;
+            applyTheme();
+            try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) {}
+          }
+        }
+      };
+
+      /* Web Audio API Chimes */
+      function playSound(type) {
+        if (!settings.sounds) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          if (type === 'done') {
+            [523.25, 659.25].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+              gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.08 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + 0.3);
+            });
+          } else if (type === 'skip') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          }
+        } catch (err) {}
+      }
+
+      function switchView(target) {
+        [viewMain, viewLibrary, viewForm, viewMore].forEach(v => v.classList.remove('active'));
+        target.classList.add('active');
+      }
+
+      function celebrateHeader() {
+        const phrase = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        mainTitle.textContent = phrase;
+        mainTitle.classList.add('celebrating');
+        clearTimeout(praiseTimer);
+        praiseTimer = setTimeout(() => {
+          mainTitle.textContent = 'Balanced';
+          mainTitle.classList.remove('celebrating');
+        }, 1600);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str || '');
+        return div.innerHTML;
+      }
+
+      /* Calculations */
+      function getIntervalMs(act) {
+        const period = PERIOD_MS[act.freqPeriod] || PERIOD_MS.week;
+        return period / Math.max(1, Number(act.freqCount) || 1);
+      }
+
+      function getRatio(act) {
+        return Math.max(0, Date.now() - (act.lastDoneAt || Date.now())) / getIntervalMs(act);
+      }
+
+      function getTimeText(act) {
+        const ratio = getRatio(act);
+        if (ratio >= 1.18) return 'Do now';
+        if (ratio >= 0.88) return 'Do soon';
+
+        const elapsed = Math.max(0, Date.now() - (act.lastDoneAt || Date.now()));
+        if (elapsed < 45 * 60 * 1000) return 'Just done!';
+        if (elapsed < 22 * HOUR) {
+          const h = Math.max(1, Math.round(elapsed / HOUR));
+          return h === 1 ? '1 hour ago' : `${h} hours ago`;
+        }
+        const days = Math.round(elapsed / DAY);
+        if (days <= 1) return '1 day ago';
+        if (days < 7) return `${days} days ago`;
+        const weeks = Math.round(days / 7);
+        if (weeks === 1) return '1 week ago';
+        if (weeks < 5) return `${weeks} weeks ago`;
+        const months = Math.round(days / 30);
+        return months === 1 ? '1 month ago' : `${months} months ago`;
+      }
+
+      function getCounts(act) {
+        const h = Array.isArray(act.history) ? act.history : [];
+        let done = 0, skip = 0, late = 0;
+        for (const x of h) {
+          if (x === 'done') done++;
+          else if (x === 'skip') skip++;
+          else if (x === 'late') late++;
+        }
+        return { done, skip, late };
+      }
+
+      function getOnTimeRate(act) {
+        const { done, late } = getCounts(act);
+        if (done + late === 0) return 100;
+        return Math.round((done / (done + late)) * 100);
+      }
+
+      /* Render Main List */
+      function renderList() {
+        const sorted = [...activities].sort((a, b) => getRatio(b) - getRatio(a));
+        activityListEl.innerHTML = '';
+
+        if (sorted.length === 0) {
+          activityListEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+              </div>
+              <div class="empty-title">To get started</div>
+              <p>Pull down to add</p>
+              <button id="empty-add" class="teal-link" type="button">Add activity</button>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('empty-add');
+          if (emptyBtn) emptyBtn.addEventListener('click', openLibrary);
+          return;
+        }
+
+        sorted.forEach(act => {
+          const ratio = getRatio(act);
+          const isDueNow = ratio >= 1.18;
+          const timeText = getTimeText(act);
+          const icon = ICON_MAP[act.icon] || ICONS[0];
+          const color = act.color || icon.color;
+          const barPct = isDueNow ? 66 : Math.round(Math.min(60, Math.max(6, ratio * 55)));
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'activity-wrapper';
+          wrapper.dataset.id = act.id;
+
+          wrapper.innerHTML = `
+            <div class="swipe-bg">
+              <div class="swipe-left-panel">Done!</div>
+              <div class="swipe-right-panel">Skip</div>
+            </div>
+            <div class="activity-row" role="button" tabindex="0">
+              <div class="activity-icon" style="color:${color};">${icon.svg}</div>
+              <div class="activity-info">
+                <div class="activity-title">${escapeHtml(act.name)}</div>
+                <div class="progress-row">
+                  <div class="progress-track" style="width:${barPct}%; color:${color};">
+                    <div class="progress-fill ${isDueNow ? 'has-arrow' : ''}" style="background:${color};"></div>
+                  </div>
+                  <span class="time-label">${escapeHtml(timeText)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          attachRowGestures(wrapper, act);
+          activityListEl.appendChild(wrapper);
+        });
+      }
+
+      function attachRowGestures(wrapper, act) {
+        const row = wrapper.querySelector('.activity-row');
+        const leftPanel = wrapper.querySelector('.swipe-left-panel');
+        const rightPanel = wrapper.querySelector('.swipe-right-panel');
+
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let dy = 0;
+        let isDragging = false;
+        let lock = null;
+
+        const resetVisual = () => {
+          row.style.transform = 'translateX(0px)';
+          leftPanel.style.opacity = '0';
+          rightPanel.style.opacity = '0';
+          row.classList.remove('tint-done', 'tint-skip');
+        };
+
+        const cleanupPointer = (e) => {
+          if (e && activePointerId !== null) {
+            try {
+              if (row.hasPointerCapture && row.hasPointerCapture(activePointerId)) {
+                row.releasePointerCapture(activePointerId);
+              }
+            } catch (err) {}
+          }
+          activePointerId = null;
+          isDragging = false;
+          row.classList.remove('dragging');
+        };
+
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDetail(act.id);
+          }
+        });
+
+        row.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          dx = 0;
+          dy = 0;
+          isDragging = true;
+          lock = null;
+          row.classList.add('dragging');
+          try { row.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        row.addEventListener('pointermove', (e) => {
+          if (!isDragging || e.pointerId !== activePointerId) return;
+          dx = e.clientX - startX;
+          dy = e.clientY - startY;
+
+          if (!lock && (Math.abs(dx) >= 8 || Math.abs(dy) >= 8)) {
+            lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+          }
+
+          if (lock === 'h') {
+            if (e.cancelable) e.preventDefault();
+            const clamped = Math.max(-124, Math.min(124, dx));
+            row.style.transform = `translateX(${clamped}px)`;
+
+            if (clamped > 8) {
+              leftPanel.style.opacity = String(Math.min(1, clamped / 60));
+              rightPanel.style.opacity = '0';
+              row.classList.add('tint-done');
+              row.classList.remove('tint-skip');
+            } else if (clamped < -8) {
+              rightPanel.style.opacity = String(Math.min(1, -clamped / 60));
+              leftPanel.style.opacity = '0';
+              row.classList.add('tint-skip');
+              row.classList.remove('tint-done');
+            } else {
+              leftPanel.style.opacity = '0';
+              rightPanel.style.opacity = '0';
+              row.classList.remove('tint-done', 'tint-skip');
+            }
+          }
+        });
+
+        const finishSwipe = (e) => {
+          if (!isDragging || e.pointerId !== activePointerId) return;
+          const finalDx = dx;
+          const finalDy = dy;
+          const finalLock = lock;
+          cleanupPointer(e);
+
+          if (finalLock === 'h' && finalDx >= 85) {
+            completeActivity(act.id, row, 'done');
+          } else if (finalLock === 'h' && finalDx <= -85) {
+            completeActivity(act.id, row, 'skip');
+          } else {
+            resetVisual();
+            if (Math.abs(finalDx) < 8 && Math.abs(finalDy) < 8) {
+              openDetail(act.id);
+            }
+          }
+        };
+
+        row.addEventListener('pointerup', finishSwipe);
+        row.addEventListener('pointercancel', (e) => {
+          if (e.pointerId !== activePointerId) return;
+          cleanupPointer(e);
+          resetVisual();
+        });
+      }
+
+      function completeActivity(id, rowEl, type) {
+        const act = activities.find(a => a.id === id);
+        if (!act) return;
+
+        if (!Array.isArray(act.history)) act.history = [];
+        const isLate = type === 'done' && getRatio(act) >= 1.5;
+        act.history.push(isLate ? 'late' : type);
+        act.lastDoneAt = Date.now();
+        saveActivities();
+
+        playSound(type);
+      /* Pull down to add -> opens Activities Library (Pointer Events) */
+      (function initPullToAdd() {
+        let activePointerId = null;
+        let pulling = false;
+        let startY = 0;
+        let pullDist = 0;
+        const THRESHOLD = 72;
+
+        const resetPull = () => {
+          pullIndicator.classList.remove('dragging', 'ready');
+          pullIndicator.style.height = '0px';
+          pullIndicator.style.opacity = '0';
+          pullText.textContent = 'Pull down to add';
+        };
+
+        listScroll.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (listScroll.scrollTop > 0) return;
+          activePointerId = e.pointerId;
+          pulling = true;
+          startY = e.clientY;
+          pullDist = 0;
+          pullIndicator.classList.add('dragging');
+        });
+
+        listScroll.addEventListener('pointermove', (e) => {
+          if (!pulling || e.pointerId !== activePointerId) return;
+          if (listScroll.scrollTop > 0) {
+            pulling = false;
+            activePointerId = null;
+            resetPull();
+            return;
+          }
+          const delta = e.clientY - startY;
+          if (delta > 0) {
+            pullDist = Math.min(104, delta * 0.65);
+            pullIndicator.style.height = `${pullDist}px`;
+            pullIndicator.style.opacity = String(Math.min(1, pullDist / 40));
+            if (pullDist >= THRESHOLD) {
+              pullIndicator.classList.add('ready');
+              pullText.textContent = 'Release!';
+            } else {
+              pullIndicator.classList.remove('ready');
+              pullText.textContent = 'Pull down to add';
+            }
+          }
+        });
+
+        const endPull = (e) => {
+          if (!pulling || (e && e.pointerId !== activePointerId)) return;
+          const shouldOpen = pullDist >= THRESHOLD;
+          pulling = false;
+          activePointerId = null;
+          resetPull();
+          if (shouldOpen) {
+            openLibrary();
+          }
+        };
+
+        listScroll.addEventListener('pointerup', endPull);
+        listScroll.addEventListener('pointercancel', (e) => {
+          if (!pulling || e.pointerId !== activePointerId) return;
+          pulling = false;
+          activePointerId = null;
+          resetPull();
+        });
+      })();
+
+      /* Activities Library */
+      function renderLibrary() {
+        topicsContainer.innerHTML = '';
+        LIBRARY_TOPICS.forEach(topic => {
+          const group = document.createElement('div');
+          group.className = 'topic-group';
+
+          const header = document.createElement('button');
+          header.type = 'button';
+          header.className = 'topic-header';
+          header.innerHTML = `
+            <span class="topic-left">
+              <span class="topic-dot" style="background:${topic.color};"></span>
+              <span>${escapeHtml(topic.name)}</span>
+            </span>
+            <svg class="topic-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          `;
+          header.addEventListener('click', () => group.classList.toggle('open'));
+
+          const itemsWrap = document.createElement('div');
+          itemsWrap.className = 'topic-items';
+
+          topic.items.forEach(item => {
+            const ic = ICON_MAP[item.icon] || ICONS[0];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'topic-item-btn';
+            btn.innerHTML = `
+              <span class="topic-item-icon" style="color:${ic.color};">${ic.svg}</span>
+              <span>${escapeHtml(item.name)}</span>
+            `;
+            btn.addEventListener('click', () => openAddForm(item));
+            itemsWrap.appendChild(btn);
+          });
+
+          group.appendChild(header);
+          group.appendChild(itemsWrap);
+          topicsContainer.appendChild(group);
+        });
+      }
+
+      function openLibrary() {
+        renderLibrary();
+        switchView(viewLibrary);
+      }
+
+      /* Onboarding flow */
+      function renderOnboarding() {
+        const card = ONBOARDING_CARDS[onboardingIndex] || ONBOARDING_CARDS[0];
+        document.getElementById('onboarding-step').textContent = card.step;
+        document.getElementById('onboarding-title').textContent = card.title;
+        document.getElementById('onboarding-body').textContent = card.body;
+
+        const dotsEl = document.getElementById('onboarding-dots');
+        dotsEl.innerHTML = '';
+        ONBOARDING_CARDS.forEach((_, idx) => {
+          const d = document.createElement('span');
+          d.className = 'onboarding-dot' + (idx === onboardingIndex ? ' active' : '');
+          dotsEl.appendChild(d);
+        });
+
+        document.getElementById('btn-onboarding-next').textContent =
+          onboardingIndex === ONBOARDING_CARDS.length - 1 ? 'Start' : 'Next';
+      }
+
+      function closeOnboarding() {
+        onboardingModal.classList.remove('open');
+        try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (err) {}
+      }
+
+      function maybeOpenOnboarding() {
+        try {
+          if (localStorage.getItem(ONBOARDING_KEY) === '1') return;
+        } catch (err) {}
+        onboardingIndex = 0;
+        renderOnboarding();
+        onboardingModal.classList.add('open');
+      }
+
+      /* Unified Detail Modal (Statistics + Edit horizontal scroll-snap) */
+      function setActiveDetailTab(index) {
+        const isEdit = index === 1;
+        tabStats.classList.toggle('active', !isEdit);
+        tabStats.setAttribute('aria-selected', String(!isEdit));
+        tabEdit.classList.toggle('active', isEdit);
+        tabEdit.setAttribute('aria-selected', String(isEdit));
+      }
+
+      function renderEditControls() {
+        editFreqNumbers.innerHTML = '';
+        [1, 2, 3, 4, 5, 6].forEach(n => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + (editFreqCount === n ? ' selected' : '');
+          b.textContent = String(n);
+          b.addEventListener('click', () => {
+            editFreqCount = n;
+            renderEditControls();
+          });
+          editFreqNumbers.appendChild(b);
+        });
+
+        editFreqPeriods.innerHTML = '';
+        ['day', 'week', 'month', 'year'].forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + (editFreqPeriod === p ? ' selected' : '');
+          b.textContent = p;
+          b.addEventListener('click', () => {
+            editFreqPeriod = p;
+            renderEditControls();
+          });
+          editFreqPeriods.appendChild(b);
+        });
+
+        editIconGrid.innerHTML = '';
+        ICONS.forEach(ic => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'icon-option' + (editIconId === ic.id ? ' selected' : '');
+          b.style.color = ic.color;
+          b.innerHTML = ic.svg;
+          b.addEventListener('click', () => {
+            editIconId = ic.id;
+            renderEditControls();
+          });
+          editIconGrid.appendChild(b);
+        });
+      }
+
+      function openDetail(id) {
+        const act = activities.find(a => a.id === id);
+        if (!act) return;
+        detailId = id;
+
+        document.getElementById('stats-title').textContent = act.name;
+        const thisRate = getOnTimeRate(act);
+        const others = activities.filter(a => a.id !== id);
+        const otherRate = others.length
+          ? Math.round(others.reduce((s, a) => s + getOnTimeRate(a), 0) / others.length)
+          : thisRate;
+
+        const thisEl = document.getElementById('stats-this');
+        const otherEl = document.getElementById('stats-other');
+        thisEl.textContent = `${thisRate}%`;
+        thisEl.style.color = thisRate >= 75 ? 'var(--green)' : 'var(--red)';
+        otherEl.textContent = `${otherRate}%`;
+        otherEl.style.color = otherRate >= 75 ? 'var(--green)' : 'var(--red)';
+
+        const strip = document.getElementById('stats-timeline');
+        strip.innerHTML = '';
+        const latest = (act.history || []).slice(-14);
+        for (let i = 0; i < 14; i++) {
+          const sq = document.createElement('div');
+          sq.className = 'timeline-sq';
+          if (i < latest.length) sq.classList.add(latest[i]);
+          strip.appendChild(sq);
+        }
+
+        const c = getCounts(act);
+        document.getElementById('leg-done').textContent = `Done ${c.done}`;
+        document.getElementById('leg-skip').textContent = `Skip ${c.skip}`;
+        document.getElementById('leg-late').textContent = `Late ${c.late}`;
+
+        editNameInput.value = act.name;
+        editFreqCount = act.freqCount;
+        editFreqPeriod = act.freqPeriod;
+        editIconId = act.icon;
+        renderEditControls();
+
+        detailPanels.scrollLeft = 0;
+        setActiveDetailTab(0);
+        detailModal.classList.add('open');
+      }
+
+      /* Add Activity Form */
+      function renderFormControls() {
+        freqNumbers.innerHTML = '';
+        [1, 2, 3, 4, 5, 6].forEach(n => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + (formFreqCount === n ? ' selected' : '');
+          b.textContent = String(n);
+          b.addEventListener('click', () => {
+            formFreqCount = n;
+            renderFormControls();
+          });
+          freqNumbers.appendChild(b);
+        });
+
+        freqPeriods.innerHTML = '';
+        ['day', 'week', 'month', 'year'].forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn' + (formFreqPeriod === p ? ' selected' : '');
+          b.textContent = p;
+          b.addEventListener('click', () => {
+            formFreqPeriod = p;
+            renderFormControls();
+          });
+          freqPeriods.appendChild(b);
+        });
+
+        iconGrid.innerHTML = '';
+        ICONS.forEach(ic => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'icon-option' + (formIconId === ic.id ? ' selected' : '');
+          b.style.color = ic.color;
+          b.innerHTML = ic.svg;
+          b.addEventListener('click', () => {
+            formIconId = ic.id;
+            renderFormControls();
+          });
+          iconGrid.appendChild(b);
+        });
+      }
+
+      function openAddForm(prefill) {
+        formError.textContent = '';
+        if (prefill && typeof prefill === 'object') {
+          inputName.value = prefill.name || '';
+          formFreqCount = prefill.freqCount || 2;
+          formFreqPeriod = prefill.freqPeriod || 'week';
+          formIconId = prefill.icon || 'heart';
+        } else {
+          inputName.value = '';
+          formFreqCount = 2;
+          formFreqPeriod = 'week';
+          formIconId = 'heart';
+        }
+        renderFormControls();
+        switchView(viewForm);
+        if (!prefill) {
+          setTimeout(() => inputName.focus(), 100);
+        }
+      }
+
+      function saveNewActivity() {
+        const name = inputName.value.trim();
+        if (!name) {
+          formError.textContent = 'Please enter an activity name.';
+          inputName.focus();
+          return;
+        }
+        const iconObj = ICON_MAP[formIconId] || ICONS[0];
+        activities.push({
+          id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          icon: iconObj.id,
+          color: iconObj.color,
+          freqCount: formFreqCount,
+          freqPeriod: formFreqPeriod,
+          lastDoneAt: Date.now() - 2 * 60 * 1000,
+          history: []
+        });
+        saveActivities();
+        switchView(viewMain);
+        renderList();
+        showToast('Activity added');
+      }
+
+      /* Event Bindings */
+      document.getElementById('btn-menu').addEventListener('click', () => {
+        toggleReminders.checked = settings.reminders;
+        toggleSounds.checked = settings.sounds;
+        applyTheme();
+        switchView(viewMore);
+      });
+      document.getElementById('btn-more-back').addEventListener('click', () => switchView(viewMain));
+      document.getElementById('more-add').addEventListener('click', openLibrary);
+      document.getElementById('more-instructions').addEventListener('click', () => instructionsModal.classList.add('open'));
+      document.getElementById('more-reset').addEventListener('click', () => {
+        activities = buildDemoData();
+        saveActivities();
+        renderList();
+        switchView(viewMain);
+        showToast('Demo data restored');
+      });
+
+      segmentBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.themeMode;
+          if (!['off', 'on', 'device'].includes(mode)) return;
+          settings.themeMode = mode;
+          saveSettings();
+          applyTheme();
+          const label = mode === 'device' ? 'Device sync' : mode === 'on' ? 'Dark mode on' : 'Dark mode off';
+          showToast(label);
+        });
+      });
+
+      toggleReminders.addEventListener('change', () => {
+        settings.reminders = toggleReminders.checked;
+        saveSettings();
+        showToast(settings.reminders ? 'Reminders enabled' : 'Reminders disabled');
+      });
+
+      toggleSounds.addEventListener('change', () => {
+        settings.sounds = toggleSounds.checked;
+        saveSettings();
+        if (settings.sounds) playSound('done');
+        showToast(settings.sounds ? 'Sounds on' : 'Sounds off');
+      });
+
+      document.getElementById('btn-onboarding-skip').addEventListener('click', closeOnboarding);
+      document.getElementById('btn-onboarding-next').addEventListener('click', () => {
+        if (onboardingIndex < ONBOARDING_CARDS.length - 1) {
+          onboardingIndex += 1;
+          renderOnboarding();
+        } else {
+          closeOnboarding();
+        }
+      });
+
+      document.getElementById('btn-library-back').addEventListener('click', () => switchView(viewMain));
+      document.getElementById('btn-write-own').addEventListener('click', () => openAddForm(null));
+
+      document.getElementById('btn-form-back').addEventListener('click', () => switchView(viewLibrary));
+      document.getElementById('btn-form-done').addEventListener('click', saveNewActivity);
+
+      document.getElementById('btn-instr-done').addEventListener('click', () => instructionsModal.classList.remove('open'));
+      document.getElementById('btn-stats-okay').addEventListener('click', () => detailModal.classList.remove('open'));
+
+      tabStats.addEventListener('click', () => {
+        detailPanels.scrollTo({ left: 0, behavior: 'smooth' });
+        setActiveDetailTab(0);
+      });
+      tabEdit.addEventListener('click', () => {
+        detailPanels.scrollTo({ left: detailPanels.clientWidth, behavior: 'smooth' });
+        setActiveDetailTab(1);
+      });
+      detailPanels.addEventListener('scroll', () => {
+        if (detailPanels.clientWidth === 0) return;
+        const idx = detailPanels.scrollLeft >= detailPanels.clientWidth * 0.5 ? 1 : 0;
+        setActiveDetailTab(idx);
+      }, { passive: true });
+
+      document.getElementById('btn-edit-save').addEventListener('click', () => {
+        const act = activities.find(a => a.id === detailId);
+        if (!act) return;
+        const name = editNameInput.value.trim();
+        if (!name) {
+          editNameInput.focus();
+          showToast('Please enter an activity name');
+          return;
+        }
+        const iconObj = ICON_MAP[editIconId] || ICONS[0];
+        act.name = name;
+        act.freqCount = editFreqCount;
+        act.freqPeriod = editFreqPeriod;
+        act.icon = iconObj.id;
+        act.color = iconObj.color;
+        saveActivities();
+        renderList();
+        detailModal.classList.remove('open');
+        showToast('Activity updated');
+      });
+
+      document.getElementById('btn-edit-delete').addEventListener('click', () => {
+        if (!detailId) return;
+        activities = activities.filter(a => a.id !== detailId);
+        saveActivities();
+        renderList();
+        detailModal.classList.remove('open');
+        showToast('Activity deleted');
+      });
+
+      [instructionsModal, detailModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          instructionsModal.classList.remove('open');
+          detailModal.classList.remove('open');
+          if (viewForm.classList.contains('active')) {
+            switchView(viewLibrary);
+          } else if (viewLibrary.classList.contains('active')) {
+            switchView(viewMain);
+          }
+        }
+      });
+
+      /* Immediate, guaranteed non-blank initial render */
+      try {
+        applyTheme();
+        renderList();
+        maybeOpenOnboarding();
+      } catch (err) {
+        activityListEl.innerHTML = `<div class="empty-state"><div class="empty-title">Balanced</div><p>Unable to render list.</p></div>`;
+      }
+    })();
+  </script>
+
+  <!-- Optional Firebase Cloud Sync (graceful offline/localStorage fallback) -->
+  <script type="module">
+    try {
+      const authModal = document.getElementById('auth-modal');
+      const authSignedOut = document.getElementById('auth-signed-out');
+      const authSignedIn = document.getElementById('auth-signed-in');
+      const authEmail = document.getElementById('auth-email');
+      const authPassword = document.getElementById('auth-password');
+      const authError = document.getElementById('auth-error');
+      const authDesc = document.getElementById('auth-desc');
+      const signedInEmail = document.getElementById('signed-in-email');
+      const accountTitle = document.getElementById('account-title');
+      const accountSublabel = document.getElementById('account-sublabel');
+
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: '',
+        authDomain: '',
+        projectId: '',
+        storageBucket: '',
+        messagingSenderId: '',
+        appId: ''
+      };
+
+      const firebaseConfig =
+        typeof __firebase_config !== 'undefined' && __firebase_config
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
+
+      const isConfigured = Boolean(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
+
+      function updateAccountUI(user) {
+        if (user) {
+          accountTitle.textContent = user.email || 'Cloud account';
+          accountSublabel.textContent = 'Sync active';
+          accountSublabel.classList.add('active');
+          authSignedOut.style.display = 'none';
+          authSignedIn.style.display = 'block';
+          signedInEmail.textContent = user.email || 'Signed in';
+        } else {
+          accountTitle.textContent = 'Cloud sync';
+          accountSublabel.textContent = isConfigured ? 'Sign in to sync across devices' : 'Local storage active';
+          accountSublabel.classList.remove('active');
+          authSignedOut.style.display = 'block';
+          authSignedIn.style.display = 'none';
+        }
+      }
+
+      document.getElementById('more-account').addEventListener('click', () => {
+        authDesc.textContent = isConfigured
+          ? 'Sync your habits, history, and settings across all your devices.'
+          : 'Your data is saved locally. Add Firebase keys to enable cross-device sync.';
+        authError.textContent = '';
+        authModal.classList.add('open');
+      });
+
+      document.getElementById('btn-auth-close').addEventListener('click', () => authModal.classList.remove('open'));
+      document.getElementById('btn-auth-done').addEventListener('click', () => authModal.classList.remove('open'));
+      authModal.addEventListener('click', (e) => {
+        if (e.target === authModal) authModal.classList.remove('open');
+      });
+
+      updateAccountUI(null);
+
+      if (!isConfigured) {
+        const disabledMsg = 'Firebase keys are not configured yet; local storage remains active.';
+        document.getElementById('btn-auth-signin').addEventListener('click', () => { authError.textContent = disabledMsg; });
+        document.getElementById('btn-auth-signup').addEventListener('click', () => { authError.textContent = disabledMsg; });
+        document.getElementById('btn-auth-google').addEventListener('click', () => { authError.textContent = disabledMsg; });
+      } else {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+
+        const app = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        let unsubscribeSnapshot = null;
+        let currentUser = null;
+        let suppressNextRemote = false;
+
+        const getDocRef = (uid) => fsMod.doc(db, 'users', uid, 'data', 'balanced');
+
+        const pushToCloud = async (activities, settings) => {
+          if (!currentUser) return;
+          try {
+            suppressNextRemote = true;
+            await fsMod.setDoc(getDocRef(currentUser.uid), {
+              activities,
+              settings,
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.warn('Cloud push failed:', err);
+          }
+        };
+
+        window.__balancedCloud = { push: pushToCloud };
+
+        authMod.onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          updateAccountUI(user);
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+          if (user && window.__balancedApp) {
+            const ref = getDocRef(user.uid);
+            fsMod.getDoc(ref).then((snap) => {
+              if (!snap.exists()) {
+                pushToCloud(window.__balancedApp.getActivities(), window.__balancedApp.getSettings());
+              }
+            }).catch(() => {});
+
+            unsubscribeSnapshot = fsMod.onSnapshot(ref, (snap) => {
+              if (suppressNextRemote) {
+                suppressNextRemote = false;
+                return;
+              }
+              if (snap.exists() && window.__balancedApp) {
+                const d = snap.data();
+                window.__balancedApp.applyCloudState(d.activities, d.settings);
+              }
+            }, () => {});
+          }
+        });
+
+        document.getElementById('btn-auth-signin').addEventListener('click', async () => {
+          const email = authEmail.value.trim();
+          const pass = authPassword.value;
+          if (!email || !pass) { authError.textContent = 'Enter email and password.'; return; }
+          try {
+            authError.textContent = '';
+            await authMod.signInWithEmailAndPassword(auth, email, pass);
+            authModal.classList.remove('open');
+            authPassword.value = '';
+          } catch (err) { authError.textContent = err.message || 'Sign in failed.'; }
+        });
+
+        document.getElementById('btn-auth-signup').addEventListener('click', async () => {
+          const email = authEmail.value.trim();
+          const pass = authPassword.value;
+          if (!email || pass.length < 6) { authError.textContent = 'Use a valid email and 6+ character password.'; return; }
+          try {
+            authError.textContent = '';
+            await authMod.createUserWithEmailAndPassword(auth, email, pass);
+            authModal.classList.remove('open');
+            authPassword.value = '';
+          } catch (err) { authError.textContent = err.message || 'Account creation failed.'; }
+        });
+
+        document.getElementById('btn-auth-google').addEventListener('click', async () => {
+          try {
+            authError.textContent = '';
+            await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+            authModal.classList.remove('open');
+          } catch (err) { authError.textContent = err.message || 'Google sign in failed.'; }
+        });
+
+        document.getElementById('btn-auth-signout').addEventListener('click', async () => {
+          try {
+            await authMod.signOut(auth);
+            authModal.classList.remove('open');
+          } catch (err) {}
+        });
+      }
+    } catch (err) {
+      // Offline / sandboxed environment fallback
+    }
+  </script>
+</body>
+</html>
